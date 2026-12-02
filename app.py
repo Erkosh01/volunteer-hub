@@ -216,7 +216,107 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 {% if user and user.is_admin %}<a href="/admin">Әкімші</a>{% endif %}
 </nav></header><main class="wrap">
 {% with messages=get_flashed_messages() %}{% for m in messages %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}
-{{ content|safe }}</main><footer>Volunteer Hub · Қызылорда волонтерлер порталы</footer></html>
+{{ content|safe }}</main><footer>Volunteer Hub · Қызылорда волонтерлер порталы<br>Байланыс: <a href="tel:+77470553007">+7 747 055 30 07</a></footer>
+<!-- Volunteer Hub қалқымалы көмекші-боты -->
+<style>
+#vh-chat-launcher{position:fixed;right:20px;bottom:20px;z-index:9998;width:62px;height:62px;border:0;border-radius:50%;background:#087f75;color:#fff;font-size:27px;box-shadow:0 8px 26px #102a4340;cursor:pointer}
+#vh-chat-panel{position:fixed;right:20px;bottom:94px;z-index:9999;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100vh - 125px));background:#fff;border:1px solid #dce5ed;border-radius:18px;box-shadow:0 14px 45px #102a4330;display:none;overflow:hidden;flex-direction:column}
+#vh-chat-panel.vh-open{display:flex}
+.vh-chat-head{background:linear-gradient(120deg,#123b5d,#087f75);color:white;padding:15px;display:flex;align-items:center;justify-content:space-between}
+.vh-chat-head strong{display:block;font-size:16px}.vh-chat-head small{color:#e2f3f2}
+#vh-chat-close{background:transparent;color:white;font-size:24px;padding:2px 8px}
+#vh-chat-messages{padding:13px;overflow:auto;flex:1;background:#f5f8fb}
+.vh-msg{max-width:92%;padding:10px 12px;border-radius:13px;margin:8px 0;line-height:1.4;font-size:14px;white-space:pre-wrap}
+.vh-msg.bot{background:white;border:1px solid #e3eaf0;color:#182235}
+.vh-msg.user{background:#087f75;color:white;margin-left:auto}
+#vh-chat-questions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vh-question{background:white;color:#145b61;border:1px solid #c9e1df;padding:7px 9px;border-radius:15px;font-size:12px;text-align:left}
+#vh-chat-form{display:flex;gap:7px;padding:10px;border-top:1px solid #e6edf2;background:white}
+#vh-chat-input{min-width:0;flex:1;margin:0;padding:10px;border:1px solid #d4dee7;border-radius:10px;font-size:14px}
+#vh-chat-send{padding:9px 13px}
+.vh-chat-actions{display:flex;gap:8px;padding:0 10px 10px;background:#fff}
+.vh-chat-actions a{flex:1;text-align:center;text-decoration:none;background:#e8f5f2;color:#087f75;border-radius:9px;padding:9px;font-size:13px;font-weight:bold}
+@media(max-width:480px){#vh-chat-launcher{right:15px;bottom:15px}#vh-chat-panel{right:10px;bottom:85px;width:calc(100vw - 20px);height:min(570px,calc(100vh - 110px))}}
+</style>
+<button id="vh-chat-launcher" type="button" aria-label="Көмекші ботты ашу" title="Көмекші бот">💬</button>
+<section id="vh-chat-panel" aria-label="Volunteer Hub көмекші боты">
+  <div class="vh-chat-head">
+    <div><strong>🌱 Volunteer Hub көмекшісі</strong><small>30 дайын сұрақ · Қазақша</small></div>
+    <button id="vh-chat-close" type="button" aria-label="Жабу">×</button>
+  </div>
+  <div id="vh-chat-messages" aria-live="polite">
+    <div class="vh-msg bot">Сәлеметсіз бе! 👋 Мен Volunteer Hub көмекшісімін. Төменнен сұрақ таңдаңыз немесе сұрағыңызды жазыңыз.</div>
+    <div id="vh-chat-questions"></div>
+  </div>
+  <form id="vh-chat-form">
+    <input id="vh-chat-input" type="text" maxlength="300" placeholder="Сұрағыңызды жазыңыз..." autocomplete="off">
+    <button id="vh-chat-send" type="submit">Жіберу</button>
+  </form>
+  <div class="vh-chat-actions">
+    <a href="tel:+77470553007">📞 Қоңырау шалу</a>
+    <a href="tel:+77470553007">+7 747 055 30 07</a>
+  </div>
+</section>
+<script>
+(function(){
+  const FAQ = [{q:'Волонтер деген кім?',a:'Волонтер — қоғамға пайдалы істерге өз еркімен көмектесетін адам.'},{q:'Қалай волонтер болуға болады?',a:'Сайтта тіркеліңіз немесе «Волонтер болу» бөлімі арқылы өтінім жіберіңіз.'},{q:'Сайтқа қалай тіркелемін?',a:'«Тіркелу» бөліміне өтіп, аты-жөніңізді, email және құпиясөзді енгізіңіз.'},{q:'Іс-шараға қалай қатысамын?',a:'«Іс-шаралар» бөліміне кіріп, таңдаған шараңыздағы қатысу батырмасын басыңыз. Алдымен жүйеге кіру қажет болуы мүмкін.'},{q:'Қатысу тегін бе?',a:'Volunteer Hub-та жарияланған волонтерлік шараларға қатысу шарттарын әр іс-шараның сипаттамасынан тексеріңіз. Ұйымдастырушыдан нақтылап алған дұрыс.'},{q:'Бірнеше іс-шараға қатысуға бола ма?',a:'Иә, кестеңіз сәйкес келсе, бірнеше іс-шараға қатысуға болады. Әр шараға жеке тіркеліңіз.'},{q:'Тіркелгеннен кейін не істеу керек?',a:'Іс-шараның күні мен мекенжайын тексеріп, ұйымдастырушының қосымша нұсқауларын күтіңіз.'},{q:'Қатысудан бас тартуға бола ма?',a:'Қатыса алмайтын болсаңыз, ұйымдастырушыға алдын ала хабарласыңыз.'},{q:'Іс-шарада орын саны шектеулі ме?',a:'Кейбір іс-шараларда орын саны шектеулі. Қолжетімді орын туралы ақпаратты іс-шара бетінен қараңыз.'},{q:'Өтінімімнің мәртебесін қалай білемін?',a:'Жеке кабинетіңізді тексеріңіз немесе іс-шара ұйымдастырушысымен байланысыңыз.'},{q:'Қызылордада қандай волонтерлік ұйымдар бар?',a:'«Ұйымдар» бөлімінде Volunteer Hub-та жарияланған ұйымдардың тізімі, бағыты және байланыс деректері көрсетіледі.'},{q:'Ұйымға қалай қосыламын?',a:'«Ұйымдар» бөлімінен ұйымды таңдап, көрсетілген байланыс нөмірі арқылы хабарласыңыз.'},{q:'Іс-шаралар қай жерде өтеді?',a:'Әр іс-шараның карточкасында өткізілетін орны көрсетіледі. Жолға шығар алдында мекенжайды нақтылаңыз.'},{q:'Іс-шаралардың күнін қайдан көремін?',a:'«Іс-шаралар» бөлімінде әр шараның күні көрсетіледі.'},{q:'Жануарларға көмек шарасына қалай қатысамын?',a:'«Жануарларға көмек» бөлімін ашып, хабарландыруды қараңыз немесе «Іс-шаралар» бөлімінен жануарларға қатысты шараны таңдаңыз.'},{q:'Бесарық ауылында волонтерлік жұмыс бар ма?',a:'Бесарыққа қатысты шаралар жарияланса, олар «Іс-шаралар» бөлімінде көрсетіледі. Қосымша ақпаратты ұйымдастырушыдан нақтылаңыз.'},{q:'Қарт адамдарға қалай көмектесуге болады?',a:'«Іс-шаралар» бөлімінен қарттарға көмек бағытындағы шараларды іздеңіз немесе волонтер болу өтінімін жіберіңіз.'},{q:'Қандай көмек түрлерін ұсынуға болады?',a:'Киім, кітап, ойыншық және жарамды тұрмыстық заттарды «Заттармен бөлісу» бөлімінде ұсынуға болады.'},{q:'Өзім жаңа іс-шара ұйымдастыра аламын ба?',a:'Сайттағы қолжетімді мүмкіндіктерге қарай әкімшімен байланысып, іс-шараны жариялау тәртібін нақтылаңыз.'},{q:'Ұйым туралы ақпаратты қайдан табамын?',a:'«Ұйымдар» бөліміне кіріңіз. Онда ұйымдардың сипаттамасы, мекенжайы және байланыс ақпараты беріледі.'},{q:'Сертификат қалай алынады?',a:'Сертификат іс-шараға қатысуы ұйымдастырушы немесе әкімші тарапынан расталғаннан кейін беріледі.'},{q:'Сертификатты PDF форматында жүктеуге бола ма?',a:'Иә. Сертификат берілген болса, профильдегі немесе сертификат сілтемесіндегі PDF жүктеу мүмкіндігін пайдаланыңыз.'},{q:'Сертификат қашан беріледі?',a:'Қатысу расталғаннан кейін сертификат жасалады. Нақты уақытын ұйымдастырушыдан біліңіз.'},{q:'Волонтерлік сағаттар қалай есептеледі?',a:'Сағаттар іс-шараға қатысу расталғанда ұйымдастырушы енгізген көлем бойынша есептеледі.'},{q:'Жеке кабинетке қалай кіремін?',a:'«Кіру» бөлімінде тіркелген email мен құпиясөзді енгізіңіз.'},{q:'Құпиясөзді ұмытып қалсам не істеймін?',a:'Құпиясөзді қалпына келтіру функциясы қолжетімді болмаса, сайт әкімшілігіне телефон арқылы хабарласыңыз.'},{q:'Киім-кешек немесе заттарды көмек ретінде беруге бола ма?',a:'Иә. «Заттармен бөлісу» бөлімінде заттың атауын, жағдайын, орналасқан жерін және байланыс дерегін көрсетіп өтінім жіберіңіз.'},{q:'Көмек сұрауын қалай жіберемін?',a:'«Көмек сұрау» бөліміне өтіп, өтініштің тақырыбын, сипаттамасын және байланыс нөмірін толтырыңыз.'},{q:'Сайт әкімшілігімен қалай байланысамын?',a:'Байланыс нөмірі: +7 747 055 30 07. Төмендегі «Қоңырау шалу» батырмасын басыңыз.'},{q:'Волонтерлік қызмет туралы қосымша ақпаратты қайдан аламын?',a:'Сайттың «Ұйымдар», «Іс-шаралар» және «Волонтер болу» бөлімдерін қараңыз. Қосымша сұрақ болса, +7 747 055 30 07 нөміріне хабарласыңыз.'}];
+  const launcher=document.getElementById('vh-chat-launcher');
+  const panel=document.getElementById('vh-chat-panel');
+  const closeBtn=document.getElementById('vh-chat-close');
+  const messages=document.getElementById('vh-chat-messages');
+  const questions=document.getElementById('vh-chat-questions');
+  const form=document.getElementById('vh-chat-form');
+  const input=document.getElementById('vh-chat-input');
+  function addMessage(text,who){
+    const el=document.createElement('div');
+    el.className='vh-msg '+who;
+    el.textContent=text;
+    messages.insertBefore(el,questions);
+    messages.scrollTop=messages.scrollHeight;
+  }
+  function showQuestions(list){
+    questions.replaceChildren();
+    list.forEach(item=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='vh-question'; b.textContent=item.q;
+      b.addEventListener('click',()=>answer(item));
+      questions.appendChild(b);
+    });
+  }
+  function answer(item){
+    addMessage(item.q,'user');
+    addMessage(item.a,'bot');
+    showQuestions(FAQ);
+  }
+  function openChat(){panel.classList.add('vh-open');launcher.setAttribute('aria-expanded','true');input.focus();}
+  function closeChat(){panel.classList.remove('vh-open');launcher.setAttribute('aria-expanded','false');}
+  launcher.addEventListener('click',()=>panel.classList.contains('vh-open')?closeChat():openChat());
+  closeBtn.addEventListener('click',closeChat);
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    const value=input.value.trim();
+    if(!value)return;
+    addMessage(value,'user');
+    input.value='';
+    const normalized=value.toLocaleLowerCase('kk');
+    const words=normalized.split(/[\\s,?.!;:]+/).filter(w=>w.length>2);
+    let best=null,score=0;
+    FAQ.forEach(item=>{
+      const hay=(item.q+' '+item.a).toLocaleLowerCase('kk');
+      const current=words.reduce((n,w)=>n+(hay.includes(w)?1:0),0);
+      if(current>score){score=current;best=item;}
+    });
+    if(best && score>0){
+      addMessage(best.a,'bot');
+    }else{
+      addMessage('Бұл сұраққа дайын жауабым әзірге жоқ. Қосымша ақпарат алу үшін +7 747 055 30 07 нөміріне хабарласыңыз немесе төмендегі сұрақтардың бірін таңдаңыз.','bot');
+    }
+    messages.scrollTop=messages.scrollHeight;
+  });
+  showQuestions(FAQ);
+})();
+</script>
+</html>
 """
 
 def page(title, body, **kwargs):
@@ -690,57 +790,4 @@ def verify_certificate(cert_no):
                            JOIN events e ON e.id=c.event_id WHERE c.cert_no=?""",
                         (cert_no,)).fetchone()
     if not cert:
-        return page("Сертификат", "<div class='card'><h1>Сертификат табылмады</h1><p>Нөмір қате немесе сертификат жарамсыз.</p></div>"), 404
-    return page("Сертификатты тексеру", """
-    <div class="card"><span class="tag">Сертификат расталды</span><h1>№ {{c.cert_no}}</h1>
-    <h2>{{c.name}}</h2><p>Іс-шара: {{c.title}}</p><p>Күні: {{c.event_date}}</p>
-    <p>Волонтерлік сағат: {{c.hours_value or 2}}</p><p class="muted">Берілген күні: {{c.issued_at}}</p></div>
-    """, c=cert)
-
-
-@app.route("/stats")
-def stats():
-    con = db()
-    total_users = con.execute("SELECT COUNT(*) FROM users WHERE is_admin=0").fetchone()[0]
-    total_events = con.execute("SELECT COUNT(*) FROM events").fetchone()[0]
-    total_orgs = con.execute("SELECT COUNT(*) FROM organizations").fetchone()[0]
-    total_hours = con.execute("SELECT COALESCE(SUM(amount),0) FROM hours").fetchone()[0]
-    event_labels = [r["label"] or "Күні белгісіз" for r in con.execute(
-        "SELECT event_date AS label FROM events ORDER BY event_date").fetchall()]
-    event_values = [r["count"] for r in con.execute(
-        "SELECT COUNT(m.id) AS count FROM events e LEFT JOIN event_members m ON m.event_id=e.id GROUP BY e.id ORDER BY e.event_date").fetchall()]
-    org_rows = con.execute("SELECT category,COUNT(*) AS amount FROM organizations GROUP BY category").fetchall()
-    org_labels = [r["category"] for r in org_rows]
-    org_values = [r["amount"] for r in org_rows]
-    return page("Графикалық статистика", """
-    <h1>📊 Volunteer Hub статистикасы</h1>
-    <div class="grid">
-      <div class="card"><h2>{{users}}</h2><span class="muted">Тіркелген волонтер</span></div>
-      <div class="card"><h2>{{events}}</h2><span class="muted">Іс-шара</span></div>
-      <div class="card"><h2>{{orgs}}</h2><span class="muted">Ұйым</span></div>
-      <div class="card"><h2>{{hours}}</h2><span class="muted">Волонтерлік сағат</span></div>
-    </div>
-    <div class="chartbox"><h2>Іс-шаралардағы тіркелушілер</h2><canvas id="eventChart"></canvas></div>
-    <div class="chartbox"><h2>Ұйымдар бағыттары</h2><canvas id="orgChart"></canvas></div>
-    <p class="muted">Көрсеткіштер сайттың деректер қорынан автоматты түрде алынады.</p>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-    const eventLabels = {{ event_labels|tojson }};
-    const eventValues = {{ event_values|tojson }};
-    const orgLabels = {{ org_labels|tojson }};
-    const orgValues = {{ org_values|tojson }};
-    new Chart(document.getElementById('eventChart'), {
-      type:'bar', data:{labels:eventLabels,datasets:[{label:'Тіркелушілер',data:eventValues}]},
-      options:{responsive:true,plugins:{legend:{display:true}}}
-    });
-    new Chart(document.getElementById('orgChart'), {
-      type:'doughnut', data:{labels:orgLabels,datasets:[{label:'Ұйымдар',data:orgValues}]},
-      options:{responsive:true}
-    });
-    </script>
-    """, users=total_users,events=total_events,orgs=total_orgs,hours=round(total_hours,1),
-    event_labels=event_labels,event_values=event_values,org_labels=org_labels,org_values=org_values)
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
+        return page("Сертификат", "<div class=
