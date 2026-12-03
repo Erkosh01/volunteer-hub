@@ -802,8 +802,7 @@ def admin():
                 datetime.strptime(date, "%Y-%m-%d")
                 if not title or capacity < 1 or hours < 0:
                     raise ValueError
-                db.execute("""INSERT INTO events(title,description,place,event_date,capacity,hours_value,created_by,is_active)
-                              VALUES(?,?,?,?,?,?,?,1)""",
+                db.execute("""INSERT INTO events(title,description,place,event_date,capacity,hours_value,created_by,is_active                             VALUES(?,?,?,?,?,?,?,1)""",
                            (title, description, place, date, capacity, hours, current_user()["id"]))
                 db.commit()
                 flash("Іс-шара қосылды.", "success")
@@ -933,5 +932,20 @@ def edit_org(org_id):
 def toggle_event(event_id):
     active = 1 if request.form.get("active") == "1" else 0
     get_db().execute("UPDATE events SET is_active=? WHERE id=?", (active, event_id))
-    get_db().commit()
-    flash("І
+    get_db().commit() 
+    flash("Іс-шараның күйі сәтті жаңартылды.", "success")
+return redirect(url_for("admin"))
+    @app.route("/admin/event/<int:event_id>/toggle", methods=["POST"])
+@admin_required
+def toggle_event(event_id):
+    active = 1 if request.form.get("active") == "1" else 0
+
+    db = get_db()
+    db.execute(
+        "UPDATE events SET is_active=? WHERE id=?",
+        (active, event_id)
+    )
+    db.commit()
+
+    flash("Іс-шараның күйі сәтті жаңартылды.", "success")
+    return redirect(url_for("admin"))
