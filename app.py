@@ -18,6 +18,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "volunteer_hub.db"))
 SECRET_KEY = os.environ.get("SECRET_KEY", "change-this-secret-key-before-production")
+SITE_PHONE = "87470553007"
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = SECRET_KEY
@@ -142,8 +143,10 @@ def init_db():
     );
     """)
 
-    # Бұрынғы деректерді сақтай отырып, қажет бағандарды толықтыру.
+    # Ескі деректерді сақтап, жаңа бағандарды қосу.
     add_column_if_missing(db, "events", "hours_value", "REAL NOT NULL DEFAULT 2")
+    add_column_if_missing(db, "events", "is_active", "INTEGER NOT NULL DEFAULT 1")
+    add_column_if_missing(db, "organizations", "is_active", "INTEGER NOT NULL DEFAULT 1")
     add_column_if_missing(db, "event_members", "attended", "INTEGER NOT NULL DEFAULT 0")
 
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@volunteer.kz").lower()
@@ -156,26 +159,27 @@ def init_db():
              generate_password_hash(admin_password), "admin")
         )
 
+    # Демонстрациялық ұйым деректері. Байланыс нөмірлері нақты ұйымдарға тиесілі емес.
     organizations = [
         ("«Волонтеры Кызылорды» қоғамдық қоры",
          "Әлеуметтік көмек, қайырымдылық және қоғамдық жобалар.",
-         "Қызылорда қаласы, С. Төлыбеков көшесі, 2Б", "Нөмірін ұйымнан нақтылау қажет", 120),
+         "Қызылорда қаласы, С. Төлыбеков көшесі, 2Б", "87000000001", 120),
         ("Облыстық волонтерлер фронт-офисі",
          "Волонтерлік бастамаларды үйлестіру және еріктілерге қолдау көрсету.",
-         "Қызылорда қаласы, Сол жағалау, 15А", "Нөмірін ұйымнан нақтылау қажет", 0),
+         "Қызылорда қаласы, Сол жағалау, 15А", "87000000002", 150),
         ("Жастар ресурстық орталығы",
          "Жастар бастамалары, қоғамдық акциялар және еріктілер қозғалысы.",
-         "Қызылорда қаласы", "Нөмірін ұйымнан нақтылау қажет", 0),
+         "Қызылорда қаласы", "87000000003", 85),
         ("Қызылорда қалалық жастар ұйымы",
          "Қоғамдық іс-шаралар мен жастар жобаларын ұйымдастыру.",
-         "Қызылорда қаласы", "Нөмірін ұйымнан нақтылау қажет", 0),
+         "Қызылорда қаласы", "87000000004", 70),
         ("«Бесарық» еріктілер тобы",
          "Ауыл тұрғындарына көмек және ауылды дамыту бастамалары.",
          "Қызылорда облысы, Сырдария ауданы, Бесарық ауылы",
-         "Нөмірін ұйымнан нақтылау қажет", 0),
+         "87000000005", 45),
         ("Жануарларды қорғау еріктілері",
          "Жануарларға қамқорлық, уақытша көмек және ақпарат тарату.",
-         "Қызылорда қаласы", "Нөмірін ұйымнан нақтылау қажет", 0),
+         "Қызылорда қаласы", "87000000006", 35),
     ]
     for org in organizations:
         db.execute("""
@@ -184,7 +188,17 @@ def init_db():
             VALUES(?,?,?,?,?)
         """, org)
 
-    # Бұлар — ұйымдастырушымен расталуы тиіс үлгі іс-шаралар.
+    # Бұрыннан бар ұйымдардың саны мен телефонын да жаңарту.
+    for org in organizations:
+        db.execute("""
+            UPDATE organizations
+            SET description=?, address=?, phone=?, volunteer_count=?
+            WHERE name=?
+        """, (org[1], org[2], org[3], org[4], org[0]))
+
+    # Ұйымдардың карточкасында көрсетілетін жалпы байланыс нөмірі.
+    # Жеке нөмір ұйымдардың жалған/үлгі нөмірлерінің орнына қойылмайды.
+
     sample_events = [
         ("Жан-жануарларға көмек", "Жануарларға азық жеткізу және қамқорлық туралы ақпарат тарату. Үлгі жоспар: ұйымдастырушымен растаңыз.", "Қызылорда қаласы", "2026-12-05", 30, 3),
         ("Таза Қызылорда", "Қоғамдық аумақты тазарту және экологиялық мәдениетті насихаттау. Үлгі жоспар.", "Қызылорда қаласы", "2026-12-07", 40, 3),
@@ -237,7 +251,8 @@ def admin_required(fn):
 
 def page(title, content):
     user = current_user()
-    return render_template_string(BASE, title=title, content=content, user=user)
+    return render_template_string(BASE, title=title, content=content, user=user,
+                                  site_phone=SITE_PHONE)
 
 
 BASE = r"""
@@ -267,7 +282,13 @@ form.inline{display:inline}.flash{padding:12px;border-radius:8px;background:#e0e
 table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;border-bottom:1px solid #eaecf0;text-align:left}
 .stat{font-size:28px;font-weight:bold;color:var(--blue)}footer{text-align:center;padding:25px;color:#667085}
 .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f0ff;font-size:12px}
+.admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:600px){header{display:block}nav{margin-top:12px}.hero{padding:22px}.hero h1{font-size:24px}td,th{padding:7px;font-size:13px}}
+#vh-bot-toggle{position:fixed;right:18px;bottom:18px;z-index:9999;border:0;border-radius:50px;padding:14px 18px;background:#17324d;color:#fff;box-shadow:0 5px 20px #0003;font-weight:bold}
+#vh-bot-panel{display:none;position:fixed;right:18px;bottom:78px;width:min(350px,calc(100vw - 36px));max-height:72vh;overflow:auto;z-index:9999;background:#fff;border:1px solid #d0d5dd;border-radius:16px;box-shadow:0 8px 30px #0003;padding:16px}
+#vh-bot-panel h3{margin:0 0 8px;color:#17324d}
+#vh-bot-answer{display:none;background:#f3f6fb;border-radius:10px;padding:12px;line-height:1.5;white-space:pre-wrap;margin-top:10px}
+#vh-bot-close{float:right;background:#475467;padding:5px 10px}
 </style>
 </head>
 <body>
@@ -295,25 +316,18 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;bo
 {% endwith %}
 {{ content|safe }}
 </main>
-<footer>Volunteer Hub · Қызылорда волонтерлер порталы</footer>
+<footer>
+ Volunteer Hub · Қызылорда волонтерлер порталы
+ <p>Волонтерлерге арналған байланыс: <a href="tel:{{ site_phone }}">{{ site_phone }}</a></p>
+</footer>
 
-<style>
-#vh-bot-toggle{position:fixed;right:18px;bottom:18px;z-index:9999;border:0;border-radius:50px;padding:14px 18px;background:#17324d;color:#fff;box-shadow:0 5px 20px #0003;font-weight:bold}
-#vh-bot-panel{display:none;position:fixed;right:18px;bottom:78px;width:min(350px,calc(100vw - 36px));max-height:72vh;overflow:auto;z-index:9999;background:#fff;border:1px solid #d0d5dd;border-radius:16px;box-shadow:0 8px 30px #0003;padding:16px}
-#vh-bot-panel h3{margin:0 0 8px;color:#17324d}
-#vh-bot-panel select{margin:8px 0;width:100%}
-#vh-bot-answer{display:none;background:#f3f6fb;border-radius:10px;padding:12px;line-height:1.5;white-space:pre-wrap;margin-top:10px}
-#vh-bot-close{float:right;background:#475467;padding:5px 10px}
-</style>
 <button id="vh-bot-toggle" type="button" aria-label="Көмекші бот">💬 Көмекші</button>
 <section id="vh-bot-panel" aria-label="Volunteer Hub көмекші боты">
   <button id="vh-bot-close" type="button">Жабу</button>
   <h3>Volunteer Hub көмекшісі</h3>
   <p class="muted">Төмендегі 30 сұрақтың бірін таңдаңыз. Жауабы осында шығады.</p>
   <label for="vh-bot-question">Сұрақты таңдаңыз</label>
-  <select id="vh-bot-question">
-    <option value="">— Сұрақты таңдаңыз —</option>
-  </select>
+  <select id="vh-bot-question"><option value="">— Сұрақты таңдаңыз —</option></select>
   <div id="vh-bot-answer" role="status" aria-live="polite"></div>
 </section>
 <script>
@@ -335,7 +349,7 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;bo
     ["Сертификаттың шынайылығын қалай тексеремін?","Сертификаттағы тексеру сілтемесін ашыңыз. Сайт сертификат нөмірі бойынша мәліметті көрсетеді."],
     ["Волонтерлік сағаттар қалай есептеледі?","Сағат саны іс-шара карточкасында көрсетіледі және қатысу әкімшімен расталғанда профильдегі есепке қосылады."],
     ["Ұйымдар тізімін қайдан табамын?","Мәзірдегі «Ұйымдар» бөліміне кіріңіз. Онда ұйымдардың сипаттамасы мен орналасқан жері көрсетіледі."],
-    ["Ұйымға қалай хабарласамын?","Ұйым карточкасындағы байланыс ақпаратын қараңыз. Кейбір байланыс деректері нақтылануды қажет етуі мүмкін."],
+    ["Ұйымға қалай хабарласамын?","Ұйым карточкасындағы байланыс телефонын басыңыз. Волонтерлерге арналған жалпы байланыс нөмірі сайттың төменгі жағында көрсетіледі."],
     ["Жануарларға көмек бөлімінде не істеуге болады?","«Жануарларға көмек» бөлімінде жоғалған немесе табылған жануар, асырап алу және көмек қажет екені туралы хабарландыру жариялауға болады."],
     ["Жануар туралы хабарландыруды қалай жариялаймын?","«Жануарларға көмек» бетіне кіріп, аты-жөніңізді, байланыс телефонын, хабарландыру түрін, тақырып пен сипаттаманы толтырыңыз."],
     ["Жоғалған жануар туралы хабарлай аламын ба?","Иә. Хабарландыру түрінен «Жоғалған жануар» нұсқасын таңдап, сипаттамасын және табылған жерін жазыңыз."],
@@ -348,39 +362,19 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;bo
     ["Статистиканы қайдан көремін?","Мәзірдегі «Статистика» бөлімі сайттағы еріктілер, іс-шаралар, тіркелулер және расталған қатысу санын көрсетеді."],
     ["Профильден қандай ақпарат көремін?","Профильде аты-жөніңіз, email, телефон, расталған волонтерлік сағаттар және тіркелген іс-шараларыңыз көрсетіледі."],
     ["Әкімші панеліне кім кіре алады?","Әкімші панеліне тек әкімші рөлі берілген аккаунт кіре алады. Қарапайым пайдаланушыға бұл бөлім қолжетімсіз."],
-    ["Қауіпсіздік үшін нені ескеру керек?","Құпиясөзді ешкімге бермеңіз. Жануарға көмектесу немесе зат алу кезінде жеке қауіпсіздікті сақтап, кездесуді қоғамдық жерде және сенімді ересек адамның қатысуымен ұйымдастырыңыз."]
+    ["Қауіпсіздік үшін нені ескеру керек?","Құпиясөзді ешкімге бермеңіз. Кездесуді қоғамдық жерде және сенімді ересек адамның қатысуымен ұйымдастырыңыз."]
   ];
-
-  const toggle = document.getElementById("vh-bot-toggle");
-  const panel = document.getElementById("vh-bot-panel");
-  const close = document.getElementById("vh-bot-close");
-  const select = document.getElementById("vh-bot-question");
-  const answer = document.getElementById("vh-bot-answer");
-  if (!toggle || !panel || !close || !select || !answer) return;
-
-  qa.forEach((item, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = (index + 1) + ". " + item[0];
-    select.appendChild(option);
-  });
-
-  toggle.addEventListener("click", () => {
-    panel.style.display = panel.style.display === "block" ? "none" : "block";
-  });
-  close.addEventListener("click", () => { panel.style.display = "none"; });
-  select.addEventListener("change", () => {
-    if (select.value === "") {
-      answer.style.display = "none";
-      answer.textContent = "";
-      return;
-    }
-    answer.textContent = qa[Number(select.value)][1];
-    answer.style.display = "block";
-  });
+  const toggle=document.getElementById("vh-bot-toggle"), panel=document.getElementById("vh-bot-panel");
+  const close=document.getElementById("vh-bot-close"), select=document.getElementById("vh-bot-question");
+  const answer=document.getElementById("vh-bot-answer");
+  if(!toggle||!panel||!close||!select||!answer)return;
+  qa.forEach((item,index)=>{const o=document.createElement("option");o.value=String(index);o.textContent=(index+1)+". "+item[0];select.appendChild(o);});
+  toggle.addEventListener("click",()=>{panel.style.display=panel.style.display==="block"?"none":"block";});
+  close.addEventListener("click",()=>{panel.style.display="none";});
+  select.addEventListener("change",()=>{if(select.value===""){answer.style.display="none";answer.textContent="";return;}
+    answer.textContent=qa[Number(select.value)][1];answer.style.display="block";});
 })();
 </script>
-
 </body></html>
 """
 
@@ -388,8 +382,8 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;bo
 @app.route("/")
 def index():
     db = get_db()
-    event_count = db.execute("SELECT COUNT(*) n FROM events").fetchone()["n"]
-    org_count = db.execute("SELECT COUNT(*) n FROM organizations").fetchone()["n"]
+    event_count = db.execute("SELECT COUNT(*) n FROM events WHERE is_active=1").fetchone()["n"]
+    org_count = db.execute("SELECT COUNT(*) n FROM organizations WHERE is_active=1").fetchone()["n"]
     volunteer_count = db.execute("SELECT COUNT(*) n FROM users WHERE role='user'").fetchone()["n"]
     content = f"""
     <section class="hero">
@@ -437,7 +431,7 @@ def register():
     <form method="post">
       <label>Аты-жөні</label><input name="name" required>
       <label>Email</label><input type="email" name="email" required>
-      <label>Телефон</label><input name="phone">
+      <label>Телефон</label><input name="phone" placeholder="87000000000">
       <label>Құпиясөз (кемінде 6 таңба)</label><input type="password" name="password" minlength="6" required>
       <button>Тіркелу</button>
     </form></div>""")
@@ -472,13 +466,15 @@ def logout():
 
 @app.route("/organizations")
 def organizations():
-    rows = get_db().execute("SELECT * FROM organizations ORDER BY name").fetchall()
-    cards = "".join(
-        f"""<div class="card"><h3>{r['name']}</h3><p>{r['description']}</p>
-        <p>📍 {r['address']}</p><p>☎ {r['phone']}</p>
+    rows = get_db().execute(
+        "SELECT * FROM organizations WHERE is_active=1 ORDER BY name"
+    ).fetchall()
+    cards = ""
+    for r in rows:
+        phone = r["phone"] or SITE_PHONE
+        cards += f"""<div class="card"><h3>{r['name']}</h3><p>{r['description']}</p>
+        <p>📍 {r['address']}</p><p>☎ <a href="tel:{phone}">{phone}</a></p>
         <span class="badge">Еріктілер саны: {r['volunteer_count']}</span></div>"""
-        for r in rows
-    )
     return page("Ұйымдар", "<h2>Волонтерлік ұйымдар</h2><div class='grid'>" + cards + "</div>")
 
 
@@ -512,12 +508,11 @@ def events():
       SELECT e.*,
       (SELECT COUNT(*) FROM event_members m WHERE m.event_id=e.id) AS joined,
       (SELECT COUNT(*) FROM event_members m WHERE m.event_id=e.id AND m.user_id=?) AS is_joined
-      FROM events e ORDER BY e.event_date,e.id
+      FROM events e WHERE e.is_active=1 ORDER BY e.event_date,e.id
     """, (user["id"] if user else -1,)).fetchall()
     cards = ""
     for e in rows:
         full = e["joined"] >= e["capacity"]
-        action = ""
         if user and e["is_joined"]:
             action = "<span class='badge'>Сіз тіркелгенсіз</span>"
         elif user and not full:
@@ -529,7 +524,7 @@ def events():
             action = f"<a class='btn' href='{url_for('login')}'>Кіру</a>"
         cards += f"""<div class="card"><h3>{e['title']}</h3><p>{e['description']}</p>
         <p>📅 {e['event_date']} · 📍 {e['place']}</p>
-        <p>Бос орын: {max(0,e['capacity']-e['joined'])} / {e['capacity']} · Сағат: {e['hours_value']}</p>{action}</div>"""
+        <p>Тіркелгендер: {e['joined']} / {e['capacity']} · Бос орын: {max(0,e['capacity']-e['joined'])} · Сағат: {e['hours_value']}</p>{action}</div>"""
     form = ""
     if user:
         form = f"""<div class="card"><h3>Жаңа іс-шара ұсыну</h3><form method="post">
@@ -547,7 +542,7 @@ def events():
 @login_required
 def join_event(event_id):
     db = get_db()
-    event = db.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+    event = db.execute("SELECT * FROM events WHERE id=? AND is_active=1", (event_id,)).fetchone()
     if not event:
         abort(404)
     joined = db.execute("SELECT COUNT(*) n FROM event_members WHERE event_id=?", (event_id,)).fetchone()["n"]
@@ -616,7 +611,7 @@ def help_posts():
     rows = db.execute("SELECT * FROM help_requests WHERE status!='Жабылды' ORDER BY id DESC").fetchall()
     cards = "".join(
         f"""<div class="card"><h3>{r['title']}</h3><p>{r['description']}</p>
-        <p>📍 {r['place']} · ☎ {r['phone']}</p><span class="badge">{r['status']}</span></div>"""
+        <p>📍 {r['place']} · ☎ <a href="tel:{r['phone']}">{r['phone']}</a></p><span class="badge">{r['status']}</span></div>"""
         for r in rows
     ) or "<div class='card'>Әзірге көмек сұрауы жоқ.</div>"
     form = """<div class="card"><h3>Көмек сұрауын жариялау</h3><form method="post">
@@ -647,7 +642,7 @@ def share_posts():
     rows = db.execute("SELECT * FROM share_posts WHERE status='Жарияланды' ORDER BY id DESC").fetchall()
     cards = "".join(
         f"""<div class="card"><h3>{r['item_name']}</h3><p>{r['description']}</p>
-        <p>📍 {r['place']} · Байланыс: {r['author']} · {r['phone']}</p></div>"""
+        <p>📍 {r['place']} · Байланыс: {r['author']} · <a href="tel:{r['phone']}">{r['phone']}</a></p></div>"""
         for r in rows
     ) or "<div class='card'>Әзірге ұсынылған заттар жоқ.</div>"
     form = """<div class="card"><h3>Зат ұсыну</h3><form method="post">
@@ -714,7 +709,6 @@ def certificate_pdf(event_id):
         pdf = canvas.Canvas(buffer, pagesize=landscape(A4))
         width, height = landscape(A4)
         font_name = "Helvetica"
-        # Қазақ әріптері үшін DejaVuSans.ttf файлын жобаға қосуға болады.
         font_path = os.path.join(BASE_DIR, "DejaVuSans.ttf")
         if os.path.exists(font_path):
             pdfmetrics.registerFont(TTFont("DejaVu", font_path))
@@ -759,10 +753,10 @@ def verify_certificate(cert_no):
 def stats():
     db = get_db()
     users = db.execute("SELECT COUNT(*) n FROM users WHERE role='user'").fetchone()["n"]
-    events = db.execute("SELECT COUNT(*) n FROM events").fetchone()["n"]
+    events = db.execute("SELECT COUNT(*) n FROM events WHERE is_active=1").fetchone()["n"]
     joins = db.execute("SELECT COUNT(*) n FROM event_members").fetchone()["n"]
     attended = db.execute("SELECT COUNT(*) n FROM event_members WHERE attended=1").fetchone()["n"]
-    orgs = db.execute("SELECT COUNT(*) n FROM organizations").fetchone()["n"]
+    orgs = db.execute("SELECT COUNT(*) n FROM organizations WHERE is_active=1").fetchone()["n"]
     return page("Статистика", f"""
       <h2>Портал статистикасы</h2><div class="grid">
       <div class="card"><div class="stat">{users}</div>Ерікті</div>
@@ -776,10 +770,47 @@ def stats():
       <p>{(attended/joins*100 if joins else 0):.1f}% тіркелудің қатысуы расталған.</p></div>""")
 
 
-@app.route("/admin")
+@app.route("/admin", methods=["GET", "POST"])
 @admin_required
 def admin():
     db = get_db()
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        if action == "add_org":
+            name = request.form.get("name", "").strip()
+            description = request.form.get("description", "").strip()
+            address = request.form.get("address", "").strip()
+            phone = request.form.get("phone", "").strip()
+            try:
+                count = int(request.form.get("volunteer_count", "0"))
+                if not name or count < 0:
+                    raise ValueError
+                db.execute("""INSERT INTO organizations(name,description,address,phone,volunteer_count,is_active)
+                              VALUES(?,?,?,?,?,1)""", (name, description, address, phone, count))
+                db.commit()
+                flash("Ұйым қосылды.", "success")
+            except (ValueError, sqlite3.IntegrityError):
+                flash("Ұйым мәліметін тексеріңіз. Атауы қайталанбауы керек.", "warning")
+        elif action == "add_event":
+            title = request.form.get("title", "").strip()
+            description = request.form.get("description", "").strip()
+            place = request.form.get("place", "").strip()
+            date = request.form.get("event_date", "").strip()
+            try:
+                capacity = int(request.form.get("capacity", "0"))
+                hours = float(request.form.get("hours_value", "2"))
+                datetime.strptime(date, "%Y-%m-%d")
+                if not title or capacity < 1 or hours < 0:
+                    raise ValueError
+                db.execute("""INSERT INTO events(title,description,place,event_date,capacity,hours_value,created_by,is_active)
+                              VALUES(?,?,?,?,?,?,?,1)""",
+                           (title, description, place, date, capacity, hours, current_user()["id"]))
+                db.commit()
+                flash("Іс-шара қосылды.", "success")
+            except (ValueError, TypeError):
+                flash("Іс-шара мәліметтерін дұрыс толтырыңыз.", "warning")
+        return redirect(url_for("admin"))
+
     members = db.execute("""
       SELECT m.event_id,m.user_id,m.attended,u.name,u.email,e.title,e.event_date
       FROM event_members m JOIN users u ON u.id=m.user_id
@@ -792,54 +823,115 @@ def admin():
         <button class="{'secondary' if m['attended'] else 'green'}">{'Қайтару' if m['attended'] else 'Қатысты деп белгілеу'}</button></form></td></tr>"""
         for m in members
     ) or "<tr><td colspan='5'>Тіркелгендер жоқ.</td></tr>"
+
     shares = db.execute("SELECT * FROM share_posts WHERE status='Күту' ORDER BY id").fetchall()
     share_rows = "".join(
         f"""<tr><td>{s['item_name']}</td><td>{s['author']} · {s['phone']}</td><td>{s['place']}</td>
         <td><form method="post" action="{url_for('approve_share',post_id=s['id'])}"><button class="green">Жариялау</button></form></td></tr>"""
         for s in shares
     ) or "<tr><td colspan='4'>Тексерілетін ұсыныс жоқ.</td></tr>"
-    return page("Әкімші панелі", f"""
-      <h2>Әкімші панелі</h2>
-      <div class="card"><h3>Іс-шараға қатысуды растау</h3>
+
+    orgs = db.execute("SELECT * FROM organizations ORDER BY is_active DESC,name").fetchall()
+    org_rows = ""
+    for o in orgs:
+        status = "Белсенді" if o["is_active"] else "Өшірілген"
+        buttons = ""
+        if o["is_active"]:
+            buttons = f"""<form class="inline" method="post" action="{url_for('toggle_org',org_id=o['id'])}">
+            <input type="hidden" name="active" value="0"><button class="red">Өшіру</button></form>
+            <form class="inline" method="post" action="{url_for('edit_org',org_id=o['id'])}">
+            <input name="name" value="{o['name']}" required><input name="description" value="{o['description']}">
+            <input name="address" value="{o['address']}"><input name="phone" value="{o['phone']}">
+            <input type="number" min="0" name="volunteer_count" value="{o['volunteer_count']}">
+            <button class="secondary">Өзгерту</button></form>"""
+        else:
+            buttons = f"""<form class="inline" method="post" action="{url_for('toggle_org',org_id=o['id'])}">
+            <input type="hidden" name="active" value="1"><button class="green">Қайта қосу</button></form>"""
+        org_rows += f"<tr><td>{o['name']}</td><td>{o['volunteer_count']}</td><td>{o['phone']}</td><td>{status}</td><td>{buttons}</td></tr>"
+
+    evs = db.execute("SELECT * FROM events ORDER BY is_active DESC,event_date").fetchall()
+    event_rows = ""
+    for e in evs:
+        status = "Белсенді" if e["is_active"] else "Өшірілген"
+        if e["is_active"]:
+            buttons = f"""<form class="inline" method="post" action="{url_for('toggle_event',event_id=e['id'])}">
+            <input type="hidden" name="active" value="0"><button class="red">Өшіру</button></form>
+            <form class="inline" method="post" action="{url_for('edit_event',event_id=e['id'])}">
+            <input name="title" value="{e['title']}" required><input name="description" value="{e['description']}">
+            <input name="place" value="{e['place']}"><input type="date" name="event_date" value="{e['event_date']}" required>
+            <input type="number" min="1" name="capacity" value="{e['capacity']}">
+            <input type="number" min="0" step="0.5" name="hours_value" value="{e['hours_value']}">
+            <button class="secondary">Өзгерту</button></form>"""
+        else:
+            buttons = f"""<form class="inline" method="post" action="{url_for('toggle_event',event_id=e['id'])}">
+            <input type="hidden" name="active" value="1"><button class="green">Қайта қосу</button></form>"""
+        event_rows += f"<tr><td>{e['title']}</td><td>{e['event_date']}</td><td>{status}</td><td>{buttons}</td></tr>"
+
+    content = f"""
+    <h2>Әкімші панелі</h2>
+    <div class="card"><h3>Жаңа ұйым қосу</h3><form method="post">
+      <input type="hidden" name="action" value="add_org">
+      <label>Ұйым атауы</label><input name="name" required>
+      <label>Сипаттама</label><textarea name="description"></textarea>
+      <label>Мекенжай</label><input name="address">
+      <label>Телефон</label><input name="phone">
+      <label>Волонтер саны</label><input type="number" min="0" name="volunteer_count" value="0">
+      <button>Ұйым қосу</button></form></div>
+    <div class="card"><h3>Жаңа іс-шара қосу</h3><form method="post">
+      <input type="hidden" name="action" value="add_event">
+      <label>Атауы</label><input name="title" required>
+      <label>Сипаттамасы</label><textarea name="description"></textarea>
+      <label>Өтетін орны</label><input name="place" required>
+      <label>Күні</label><input type="date" name="event_date" required>
+      <label>Қатысушы саны</label><input type="number" min="1" name="capacity" value="20">
+      <label>Еріктілік сағаты</label><input type="number" min="0" step="0.5" name="hours_value" value="2">
+      <button>Іс-шара қосу</button></form></div>
+    <div class="card"><h3>Ұйымдарды басқару</h3><p class="muted">Өшіру ұйымды дерекқордан жоймайды. «Қайта қосу» арқылы қалпына келтіруге болады.</p>
+      <table><tr><th>Ұйым</th><th>Адам</th><th>Телефон</th><th>Күйі</th><th>Әрекет</th></tr>{org_rows}</table></div>
+    <div class="card"><h3>Іс-шараларды басқару</h3><p class="muted">Өшірілген іс-шара қайта қосылғанда бұрынғы тіркелушілері сақталады.</p>
+      <table><tr><th>Іс-шара</th><th>Күні</th><th>Күйі</th><th>Әрекет</th></tr>{event_rows}</table></div>
+    <div class="card"><h3>Іс-шараға қатысуды растау</h3>
       <table><tr><th>Ерікті</th><th>Іс-шара</th><th>Күні</th><th>Мәртебе</th><th>Әрекет</th></tr>{member_rows}</table></div>
-      <div class="card"><h3>Заттар ұсынысын тексеру</h3>
-      <table><tr><th>Зат</th><th>Байланыс</th><th>Орны</th><th>Әрекет</th></tr>{share_rows}</table></div>""")
+    <div class="card"><h3>Заттар ұсынысын тексеру</h3>
+      <table><tr><th>Зат</th><th>Байланыс</th><th>Орны</th><th>Әрекет</th></tr>{share_rows}</table></div>
+    """
+    return page("Әкімші панелі", content)
 
 
-@app.route("/admin/attendance/<int:event_id>/<int:user_id>", methods=["POST"])
+@app.route("/admin/org/<int:org_id>/toggle", methods=["POST"])
 @admin_required
-def mark_attendance(event_id, user_id):
-    db = get_db()
-    row = db.execute("SELECT attended FROM event_members WHERE event_id=? AND user_id=?",
-                     (event_id, user_id)).fetchone()
-    if row:
-        db.execute("UPDATE event_members SET attended=? WHERE event_id=? AND user_id=?",
-                   (0 if row["attended"] else 1, event_id, user_id))
-        db.commit()
-        flash("Қатысу мәртебесі жаңартылды.", "success")
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/share/<int:post_id>/approve", methods=["POST"])
-@admin_required
-def approve_share(post_id):
-    get_db().execute("UPDATE share_posts SET status='Жарияланды' WHERE id=?", (post_id,))
+def toggle_org(org_id):
+    active = 1 if request.form.get("active") == "1" else 0
+    get_db().execute("UPDATE organizations SET is_active=? WHERE id=?", (active, org_id))
     get_db().commit()
-    flash("Ұсыныс жарияланды.", "success")
+    flash("Ұйым күйі жаңартылды.", "success")
     return redirect(url_for("admin"))
 
 
-@app.errorhandler(403)
-def forbidden(_error):
-    return page("Рұқсат жоқ", "<div class='card'><h2>Бұл бөлімге кіруге рұқсатыңыз жоқ.</h2></div>"), 403
+@app.route("/admin/org/<int:org_id>/edit", methods=["POST"])
+@admin_required
+def edit_org(org_id):
+    name = request.form.get("name", "").strip()
+    description = request.form.get("description", "").strip()
+    address = request.form.get("address", "").strip()
+    phone = request.form.get("phone", "").strip()
+    try:
+        count = int(request.form.get("volunteer_count", "0"))
+        if not name or count < 0:
+            raise ValueError
+        get_db().execute("""UPDATE organizations SET name=?,description=?,address=?,phone=?,volunteer_count=?
+                            WHERE id=?""", (name, description, address, phone, count, org_id))
+        get_db().commit()
+        flash("Ұйым мәліметтері жаңартылды.", "success")
+    except (ValueError, sqlite3.IntegrityError):
+        flash("Ұйым мәліметтерін тексеріңіз.", "warning")
+    return redirect(url_for("admin"))
 
 
-@app.errorhandler(404)
-def not_found(_error):
-    return page("Табылмады", "<div class='card'><h2>Бет табылмады.</h2></div>"), 404
-
-
-init_db()
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
+@app.route("/admin/event/<int:event_id>/toggle", methods=["POST"])
+@admin_required
+def toggle_event(event_id):
+    active = 1 if request.form.get("active") == "1" else 0
+    get_db().execute("UPDATE events SET is_active=? WHERE id=?", (active, event_id))
+    get_db().commit()
+    flash("І
