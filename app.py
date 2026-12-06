@@ -1,3 +1,7 @@
+Flask
+gunicorn
+qrcode[pil]
+reportlab
 import os
 import io
 import html
