@@ -1,5 +1,6 @@
 import os
 import io
+import html
 import sqlite3
 import secrets
 from datetime import datetime
