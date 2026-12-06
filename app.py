@@ -168,7 +168,7 @@ def init_db():
             )
         }:
             add_column_if_missing(db, table, column, definition)
-
+            
     if "certificates" in {row["name"] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         db.execute("UPDATE certificates SET issued_at=CURRENT_TIMESTAMP WHERE issued_at IS NULL OR issued_at=''")
 
