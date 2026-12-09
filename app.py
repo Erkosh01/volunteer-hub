@@ -263,26 +263,57 @@ BASE = r"""
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} — Volunteer Hub</title>
 <style>
-:root{--navy:#17324d;--blue:#2563eb;--light:#f3f6fb;--green:#16845b;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#1d2939}
-header{background:var(--navy);color:white;padding:16px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header a{color:white;text-decoration:none;margin:0 7px;font-size:14px}
-.brand{font-weight:800;font-size:20px}nav{display:flex;flex-wrap:wrap;gap:4px}
-main{max-width:1100px;margin:25px auto;padding:0 16px;min-height:70vh}
-.hero{background:linear-gradient(120deg,#17324d,#2563eb);color:white;padding:32px;border-radius:18px;margin-bottom:20px}
-.hero h1{font-size:30px;margin:0 0 10px}.hero p{line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
-.card{background:white;padding:18px;border-radius:14px;box-shadow:0 3px 14px #172b4d12;margin-bottom:14px}
-.card h3{margin-top:0;color:var(--navy)}.muted{color:#667085;font-size:14px}
-.btn,button{display:inline-block;background:var(--blue);color:white;border:0;border-radius:9px;padding:10px 15px;text-decoration:none;cursor:pointer;font-size:14px}
-.btn.secondary{background:#475467}.btn.green{background:var(--green)}.btn.red{background:var(--red)}
-input,textarea,select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;margin:6px 0 13px;font:inherit}
-textarea{min-height:95px}label{font-weight:600;font-size:14px}
-form.inline{display:inline}.flash{padding:12px;border-radius:8px;background:#e0edff;margin:10px 0}
-table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;border-bottom:1px solid #eaecf0;text-align:left}
-.stat{font-size:28px;font-weight:bold;color:var(--blue)}footer{text-align:center;padding:25px;color:#667085}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f0ff;font-size:12px}
-@media(max-width:600px){header{display:block}nav{margin-top:12px}.hero{padding:22px}.hero h1{font-size:24px}td,th{padding:7px;font-size:13px}}
+:root{--navy:#071b35;--navy2:#0b2a4d;--blue:#1688e8;--blue2:#25a7f5;--green:#38c95b;--red:#e05252;--ink:#f4f8ff;--muted:#b7c9df;--panel:#102d4d;--line:#294968}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 15% 0%,#123b65 0%,#091f3b 42%,#06172d 100%);color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:100;background:rgba(5,23,45,.96);backdrop-filter:blur(12px);border-bottom:1px solid #244568;color:white;padding:15px 4%;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 8px 28px #020b18a8}
+header a{color:#f4f8ff;text-decoration:none;margin:0 3px;font-size:14px;transition:background .2s,color .2s,transform .2s}
+header a:hover{color:#8ed5ff}
+.brand{font-weight:800;font-size:22px;letter-spacing:.2px;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+nav a{padding:9px 11px;border-radius:10px}
+nav a:hover{background:#173d64;transform:translateY(-1px)}
+main{max-width:1160px;margin:28px auto;padding:0 18px;min-height:70vh}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#092544 0%,#0d3761 55%,#075b91 100%);color:white;padding:48px 38px;border:1px solid #2d6590;border-radius:24px;margin-bottom:22px;box-shadow:0 18px 48px #020b1880}
+.hero:after{content:"♡";position:absolute;z-index:-1;right:6%;top:50%;transform:translateY(-55%);font-size:clamp(150px,25vw,285px);line-height:1;color:#7dd3fc20;text-shadow:0 0 45px #42b9ff35}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.12;max-width:650px;margin:0 0 14px;font-weight:800;letter-spacing:-.7px}
+.hero p{line-height:1.7;color:#d8e9fb;max-width:650px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px}
+.card{position:relative;background:linear-gradient(145deg,rgba(20,54,87,.98),rgba(12,38,66,.98));color:#f4f8ff;padding:21px;border:1px solid #315574;border-radius:19px;box-shadow:0 10px 28px #020b1855;margin-bottom:15px;transition:transform .22s,border-color .22s,box-shadow .22s}
+.card:hover{transform:translateY(-3px);border-color:#4a9bd0;box-shadow:0 15px 32px #020b1877}
+.card h2,.card h3{margin-top:0;color:#f5f9ff}
+.card p{color:#d1dfef;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#1688e8,#0872c7);color:#fff;border:1px solid #55b7f4;border-radius:12px;padding:11px 18px;text-decoration:none;cursor:pointer;font-size:14px;font-weight:700;min-height:42px;box-shadow:0 5px 15px #001a3380;transition:transform .18s,filter .18s,box-shadow .18s}
+.btn:hover,button:hover{filter:brightness(1.13);transform:translateY(-2px);box-shadow:0 8px 20px #001a33a8}
+.btn:active,button:active{transform:translateY(0)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
+.btn.secondary{background:linear-gradient(135deg,#34516f,#243d59);border-color:#58738f}
+.btn.green{background:linear-gradient(135deg,#39c95d,#168b50);border-color:#70e38a}
+.btn.red{background:linear-gradient(135deg,#e05252,#b42335);border-color:#f18a8a}
+input,textarea,select{width:100%;padding:12px 13px;background:#091f38;color:#f4f8ff;border:1px solid #355574;border-radius:11px;margin:7px 0 14px;font:inherit}
+input::placeholder,textarea::placeholder{color:#8fa8c2}
+input:focus,textarea:focus,select:focus{border-color:#36a8f3;outline:none;box-shadow:0 0 0 3px #1688e833}
+select option{background:#0b2542;color:white}
+textarea{min-height:105px;resize:vertical}
+label{font-weight:700;font-size:14px;color:#e5f1ff}
+form.inline{display:inline}
+.flash{padding:13px 15px;border-radius:12px;background:#173d61;color:#e8f5ff;border:1px solid #3b729e;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:#102d4d;color:#f4f8ff;border:1px solid #315574;border-radius:13px;overflow:hidden}
+td,th{padding:12px;border-bottom:1px solid #294968;text-align:left}
+th{background:#173d61;color:#dff2ff}
+tr:hover td{background:#173957}
+.stat{font-size:32px;font-weight:800;color:#65c4ff;letter-spacing:-.5px}
+footer{text-align:center;padding:28px 18px;color:#a9bfd7;border-top:1px solid #1b3b5c;margin-top:25px}
+.badge{display:inline-block;padding:6px 10px;border-radius:30px;background:#173f65;color:#c9ebff;border:1px solid #32658d;font-size:12px;font-weight:700}
+#vh-bot-toggle{position:fixed;right:20px;bottom:20px;z-index:9999;border:1px solid #70c9ff;border-radius:30px;padding:14px 20px;background:linear-gradient(135deg,#1688e8,#075b9e);color:#fff;box-shadow:0 8px 24px #0007;font-weight:800}
+#vh-bot-panel{display:none;position:fixed;right:18px;bottom:82px;width:min(360px,calc(100vw - 36px));max-height:72vh;overflow:auto;z-index:9999;background:#102d4d;color:#f4f8ff;border:1px solid #47769d;border-radius:18px;box-shadow:0 12px 36px #0009;padding:17px}
+#vh-bot-panel h3{margin:0 0 8px;color:#fff}
+#vh-bot-panel .muted{color:#c2d5e8}
+#vh-bot-answer{display:none;background:#0a2039;color:#e8f4ff;border:1px solid #315574;border-radius:12px;padding:13px;line-height:1.55;white-space:pre-wrap;margin-top:10px}
+#vh-bot-close{float:right;background:#34516f;border-color:#58738f;padding:7px 12px;min-height:34px}
+@media(max-width:700px){header{position:relative;display:block;padding:14px 16px}.brand{display:inline-block;margin-bottom:8px}nav{margin-top:8px;gap:4px}nav a{font-size:13px;padding:8px 9px}main{margin:18px auto;padding:0 13px}.hero{padding:28px 22px;border-radius:18px}.hero h1{font-size:29px}.hero p{font-size:14px}.grid{grid-template-columns:1fr}.card{padding:18px}td,th{padding:8px;font-size:12px}#vh-bot-toggle{right:13px;bottom:13px}}
 </style>
 </head>
 <body>
@@ -293,7 +324,7 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;bo
   <a href="{{ url_for('organizations') }}">Ұйымдар</a>
   <a href="{{ url_for('animals') }}">Жануарларға көмек</a>
   <a href="{{ url_for('help_posts') }}">Көмек сұрау</a>
-  <a href="{{ url_for('share_posts') }}">Көмек беру</a>
+  <a href="{{ url_for('share_posts') }}">Заттар беру</a>
   <a href="{{ url_for('stats') }}">Статистика</a>
   {% if user %}
    <a href="{{ url_for('profile') }}">Профиль</a>
@@ -422,7 +453,7 @@ def index():
     <div class="grid">
       <div class="card"><h3>🐾 Жануарларға көмек</h3><p>Жануар туралы хабарландыру жариялаңыз немесе көмек ұсыныңыз.</p><a class="btn" href="{url_for('animals')}">Ашу</a></div>
       <div class="card"><h3>🤝 Көмек сұрау</h3><p>Қоғамдастыққа қажетті көмек туралы хабарлаңыз.</p><a class="btn" href="{url_for('help_posts')}">Ашу</a></div>
-      <div class="card"><h3>🎁 Көмек беру</h3><p>Артық киім, кітап және басқа да жарамды заттарды ұсыныңыз.</p><a class="btn" href="{url_for('share_posts')}">Ашу</a></div>
+      <div class="card"><h3>🎁 Заттар беру</h3><p>Артық киім, кітап және басқа да жарамды заттарды ұсыныңыз.</p><a class="btn" href="{url_for('share_posts')}">Ашу</a></div>
     </div>"""
     return page("Басты бет", content)
 
@@ -947,36 +978,6 @@ def init_db():
       status TEXT NOT NULL DEFAULT 'Белсенді',
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
-    CREATE TABLE IF NOT EXISTS help_requests(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER,
-      author TEXT NOT NULL, phone TEXT NOT NULL, title TEXT NOT NULL,
-      description TEXT NOT NULL, place TEXT DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'Қаралуда',
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
-    );
-    CREATE TABLE IF NOT EXISTS share_posts(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER,
-      author TEXT NOT NULL, phone TEXT NOT NULL, item_name TEXT NOT NULL,
-      description TEXT NOT NULL, place TEXT DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'Күту',
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
-    );
-    CREATE TABLE IF NOT EXISTS certificates(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, cert_no TEXT NOT NULL UNIQUE,
-      user_id INTEGER NOT NULL, event_id INTEGER NOT NULL,
-      issued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE(user_id,event_id),
-      FOREIGN KEY(user_id) REFERENCES users(id),
-      FOREIGN KEY(event_id) REFERENCES events(id)
-    );
-    CREATE TABLE IF NOT EXISTS volunteer_requests(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-      phone TEXT NOT NULL, email TEXT DEFAULT '', interest TEXT DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'Күту',
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
     CREATE TABLE IF NOT EXISTS notifications(
       id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
       message TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0,
@@ -1020,7 +1021,7 @@ def init_db():
          "Байланыс нөмірін нақтылау қажет", 150),
         ("Жастар ресурстық орталығы",
          "Жастар бастамалары және қоғамдық акциялар.",
-        "Қызылорда қаласы", "Байланыс нөмірін нақтылау қажет", 85),
+         "Қызылорда қаласы", "Байланыс нөмірін нақтылау қажет", 85),
         ("Қызылорда қалалық жастар ұйымы",
          "Қоғамдық іс-шаралар мен жастар жобалары.",
          "Қызылорда қаласы", "Байланыс нөмірін нақтылау қажет", 70),
@@ -1085,7 +1086,6 @@ def admin_required(fn):
         return fn(*args, **kwargs)
     return wrapped
 
-
 BASE = r"""
 <!doctype html><html lang="kk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1104,8 +1104,8 @@ main{max-width:1120px;margin:24px auto;padding:0 16px;min-height:70vh}
 .green{background:var(--green)}.secondary{background:#475467}.stat{font-size:28px;font-weight:bold;color:var(--blue)}
 input,textarea,select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;margin:6px 0 13px;font:inherit}
 textarea{min-height:90px}label{font-weight:600;font-size:14px}.flash{padding:12px;border-radius:8px;background:#e0edff;margin:10px 0}
-table{width:100%;border-collapse:collapse;background:white}td,th{padding:9px;border-bottom:1px solid #eaecf0;text-align:left} 
-badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f0ff;font-size:12px}
+table{width:100%;border-collapse:collapse;background:white}td,th{padding:9px;border-bottom:1px solid #eaecf0;text-align:left}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f0ff;font-size:12px}
 .bar{height:14px;background:#e5e7eb;border-radius:10px;overflow:hidden}.bar span{display:block;height:100%;background:#16845b}
 footer{text-align:center;padding:24px;color:#667085}
 #vh-bot-toggle{position:fixed;right:18px;bottom:18px;z-index:99;border-radius:50px;background:#17324d}
@@ -1116,7 +1116,7 @@ footer{text-align:center;padding:24px;color:#667085}
 <header><a class="brand" href="{{ url_for('index') }}">Volunteer Hub</a><nav>
 <a href="{{ url_for('events') }}">Іс-шаралар</a><a href="{{ url_for('organizations') }}">Ұйымдар</a>
 <a href="{{ url_for('animals') }}">Жануарларға көмек</a><a href="{{ url_for('help_posts') }}">Көмек сұрау</a>
-<a href="{{ url_for('share_posts') }}">Көмек беру</a><a href="{{ url_for('volunteer_signup') }}">Волонтер болу</a>
+<a href="{{ url_for('share_posts') }}">Заттар беру</a><a href="{{ url_for('volunteer_signup') }}">Волонтер болу</a>
 <a href="{{ url_for('stats') }}">Статистика</a>
 {% if user %}<a href="{{ url_for('profile') }}">Профиль</a>
 {% if user.role=='admin' %}<a href="{{ url_for('admin') }}">Әкімші</a>{% endif %}
@@ -1199,7 +1199,7 @@ def index():
     <div class="grid">
     <div class="card"><h3>🐾 Жануарларға көмек</h3><a class="btn" href="{url_for('animals')}">Ашу</a></div>
     <div class="card"><h3>🤝 Көмек сұрау</h3><a class="btn" href="{url_for('help_posts')}">Ашу</a></div>
-    <div class="card"><h3>🎁 Көмек беру</h3><a class="btn" href="{url_for('share_posts')}">Ашу</a></div></div>""")
+    <div class="card"><h3>🎁 Заттар беру</h3><a class="btn" href="{url_for('share_posts')}">Ашу</a></div></div>""")
 
 @app.route("/register", methods=["GET","POST"])
 def register():
@@ -1343,23 +1343,19 @@ def animals():
     db=get_db()
     if request.method=="POST":
         vals=[request.form.get(k,"").strip() for k in ("author","phone","post_type","title","description","place")]
-        if not all(vals):
-            flash("Аты-жөніңіз, телефон, тақырып, сипаттама және орналасқан жері міндетті.")
+        if not all(vals[:5]): flash("Міндетті жолдарды толтырыңыз.")
         else:
             db.execute("INSERT INTO animal_posts(author,phone,post_type,title,description,place) VALUES(?,?,?,?,?,?)",vals)
             db.commit();flash("Хабарландыру жарияланды.");return redirect(url_for("animals"))
     rows=db.execute("SELECT * FROM animal_posts WHERE status='Белсенді' ORDER BY id DESC").fetchall()
-    cards="".join(f"""<div class=\"card\"><span class=\"badge\">{esc(r['post_type'])}</span><h3>{esc(r['title'])}</h3>
+    cards="".join(f"""<div class="card"><span class="badge">{esc(r['post_type'])}</span><h3>{esc(r['title'])}</h3>
     <p>{esc(r['description'])}</p><p>📍 {esc(r['place'])}</p><p>{esc(r['author'])} · {esc(r['phone'])}</p></div>""" for r in rows)
-    form="""<div class=\"card\"><h3>Жоғалған жануар туралы хабарландыру</h3>
-    <p class=\"muted\">Жануардың сипаттамасын, жоғалған жерін және байланыс нөмірін көрсетіңіз.</p><form method=\"post\">
-    <label>Аты-жөніңіз *</label><input name=\"author\" required>
-    <label>Телефон *</label><input name=\"phone\" type=\"tel\" placeholder=\"+7 7XX XXX XX XX\" required>
-    <label>Хабарландыру түрі *</label><select name=\"post_type\" required><option selected>Жоғалған жануар</option><option>Көмек керек</option><option>Табылған жануар</option><option>Үй жануарын асырап алу</option></select>
-    <label>Тақырып *</label><input name=\"title\" placeholder=\"Мысалы: Жоғалған мысық\" required>
-    <label>Сипаттамасы *</label><textarea name=\"description\" placeholder=\"Түсі, түрі, ерекше белгілері және басқа мәліметтер...\" required></textarea>
-    <label>Жоғалған немесе табылған жері *</label><input name=\"place\" placeholder=\"Қала, көше немесе аудан\" required>
-    <button>Жариялау</button></form></div>"""
+    form="""<div class="card"><h3>Жануар туралы хабарландыру</h3><form method="post">
+    <label>Аты-жөніңіз</label><input name="author" required><label>Телефон</label><input name="phone" required>
+    <label>Түрі</label><select name="post_type"><option>Көмек керек</option><option>Жоғалған жануар</option>
+    <option>Табылған жануар</option><option>Үй жануарын асырап алу</option></select>
+    <label>Тақырып</label><input name="title" required><label>Сипаттама</label><textarea name="description" required></textarea>
+    <label>Орналасқан жері</label><input name="place"><button>Жариялау</button></form></div>"""
     return page("Жануарларға көмек","<h2>Жан-жануарларға көмек</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге хабарландыру жоқ.</div>")+"</div>")
 
 
@@ -1369,21 +1365,17 @@ def help_posts():
     db=get_db();u=current_user()
     if request.method=="POST":
         title=request.form.get("title","").strip();desc=request.form.get("description","").strip()
-        phone=request.form.get("phone","").strip();place=request.form.get("place","").strip()
-        if title and desc and phone and place:
+        phone=request.form.get("phone","").strip() or u["phone"];place=request.form.get("place","").strip()
+        if title and desc and phone:
             db.execute("INSERT INTO help_requests(user_id,author,phone,title,description,place) VALUES(?,?,?,?,?,?)",
                        (u["id"],u["name"],phone,title,desc,place));db.commit();flash("Көмек сұрауы жарияланды.");return redirect(url_for("help_posts"))
-        flash("Тақырып, сипаттама, телефон және орналасқан жерін толық толтырыңыз.")
+        flash("Тақырып, сипаттама және телефон қажет.")
     rows=db.execute("SELECT * FROM help_requests WHERE status!='Жабылды' ORDER BY id DESC").fetchall()
-    cards="".join(f"""<div class=\"card\"><h3>{esc(r['title'])}</h3><p>{esc(r['description'])}</p>
-    <p>📍 {esc(r['place'])} · ☎ {esc(r['phone'])}</p><span class=\"badge\">{esc(r['status'])}</span></div>""" for r in rows)
-    form="""<div class=\"card\"><h3>Көмек сұрау</h3>
-    <p class=\"muted\">Мысалы: «Мен көпбалалы анамын. Қазіргі уақытта азық-түлік алуға қиындықтар болып жатыр. Мүмкіндігі бар адамдардан көмек сұраймын».</p>
-    <form method=\"post\"><label>Өтініш тақырыбы *</label><input name=\"title\" placeholder=\"Мысалы: Азық-түлікпен көмек қажет\" required>
-    <label>Жағдайыңызды сипаттаңыз *</label><textarea name=\"description\" placeholder=\"Отбасы жағдайыңызды және қандай көмек қажет екенін жазыңыз...\" required></textarea>
-    <label>Байланыс телефоны *</label><input name=\"phone\" type=\"tel\" placeholder=\"+7 7XX XXX XX XX\" required>
-    <label>Орналасқан жері *</label><input name=\"place\" placeholder=\"Қала, аудан немесе көше\" required>
-    <button>Жариялау</button></form></div>"""
+    cards="".join(f"""<div class="card"><h3>{esc(r['title'])}</h3><p>{esc(r['description'])}</p>
+    <p>{esc(r['place'])} · {esc(r['phone'])}</p><span class="badge">{esc(r['status'])}</span></div>""" for r in rows)
+    form="""<div class="card"><h3>Көмек сұрауын жариялау</h3><form method="post"><label>Тақырып</label><input name="title" required>
+    <label>Сипаттама</label><textarea name="description" required></textarea><label>Телефон</label><input name="phone">
+    <label>Орналасқан жері</label><input name="place"><button>Жариялау</button></form></div>"""
     return page("Көмек сұрау","<h2>Көмек сұраулары</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге сұрау жоқ.</div>")+"</div>")
 
 
@@ -1393,21 +1385,18 @@ def share_posts():
     db=get_db();u=current_user()
     if request.method=="POST":
         item=request.form.get("item_name","").strip();desc=request.form.get("description","").strip()
-        phone=request.form.get("phone","").strip();place=request.form.get("place","").strip()
-        if item and desc and phone and place:
+        phone=request.form.get("phone","").strip() or u["phone"];place=request.form.get("place","").strip()
+        if item and desc and phone:
             db.execute("INSERT INTO share_posts(user_id,author,phone,item_name,description,place) VALUES(?,?,?,?,?,?)",
                        (u["id"],u["name"],phone,item,desc,place));db.commit();flash("Ұсыныс әкімші тексеруіне жіберілді.");return redirect(url_for("share_posts"))
-        flash("Зат атауы, сипаттамасы, телефон және орналасқан жері міндетті.")
+        flash("Зат атауы, сипаттамасы және телефон қажет.")
     rows=db.execute("SELECT * FROM share_posts WHERE status='Жарияланды' ORDER BY id DESC").fetchall()
-    cards="".join(f"""<div class=\"card\"><h3>{esc(r['item_name'])}</h3><p>{esc(r['description'])}</p>
-    <p>📍 {esc(r['place'])} · {esc(r['author'])} · ☎ {esc(r['phone'])}</p></div>""" for r in rows)
-    form="""<div class=\"card\"><h3>Көмек беру</h3><p class=\"muted\">Киім, аяқкиім, кітап немесе тұрмыстық техника ұсына аласыз.</p>
-    <form method=\"post\"><label>Заттың атауы *</label><input name=\"item_name\" placeholder=\"Мысалы: Киім, тоңазытқыш, кітап\" required>
-    <label>Сипаттамасы *</label><textarea name=\"description\" placeholder=\"Мысалы: Артық киімдерім бар, өлшемдері M, L, XL. Немесе тұрмыстық техника туралы мәлімет...\" required></textarea>
-    <label>Байланыс телефоны *</label><input name=\"phone\" type=\"tel\" placeholder=\"+7 7XX XXX XX XX\" required>
-    <label>Орналасқан жері *</label><input name=\"place\" placeholder=\"Қала, аудан немесе көше\" required>
-    <button>Ұсыну</button></form></div>"""
-    return page("Көмек беру","<h2>Көмек беру</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге ұсынылған заттар жоқ.</div>")+"</div>")
+    cards="".join(f"""<div class="card"><h3>{esc(r['item_name'])}</h3><p>{esc(r['description'])}</p>
+    <p>{esc(r['place'])} · {esc(r['author'])} · {esc(r['phone'])}</p></div>""" for r in rows)
+    form="""<div class="card"><h3>Зат ұсыну</h3><form method="post"><label>Зат атауы</label><input name="item_name" required>
+    <label>Сипаттама</label><textarea name="description" required></textarea><label>Телефон</label><input name="phone">
+    <label>Орналасқан жері</label><input name="place"><button>Ұсыну</button></form></div>"""
+    return page("Заттар беру","<h2>Киім-кешек және заттар беру</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге зат ұсынылмаған.</div>")+"</div>")
 
 
 @app.route("/profile")
@@ -1427,8 +1416,6 @@ def profile():
     <div class="card"><h3>Хабарландырулар</h3>{note_html}</div>
     <div class="card"><h3>Менің іс-шараларым</h3><table><tr><th>Іс-шара</th><th>Күні</th><th>Мәртебе</th><th>Сертификат</th></tr>
     {items or "<tr><td colspan='4'>Әзірге тіркелу жоқ.</td></tr>"}</table></div>""")
-
-
 @app.route("/certificate/<int:event_id>.pdf")
 @login_required
 def certificate_pdf(event_id):
@@ -1503,6 +1490,7 @@ def stats():
     <div class="card"><h3>Қатысу көрсеткіші</h3><div class="bar"><span style="width:{percent:.1f}%"></span></div><p>{percent:.1f}%</p></div>
     <div class="card"><h3>Іс-шаралар графигі</h3>{chart or 'Дерек әзірге жоқ.'}</div>""")
 
+
 @app.route("/admin")
 @admin_required
 def admin():
@@ -1544,15 +1532,7 @@ def mark_attendance(event_id,user_id):
         notify(user_id,"Іс-шараға қатысуыңыз расталды." if new_value else "Қатысу мәртебесі өзгертілді.")
         db.commit();flash("Қатысу мәртебесі жаңартылды.")
     return redirect(url_for("admin"))
-
-
-@app.route("/admin/share/<int:post_id>/approve",methods=["POST"])
-@admin_required
-def approve_share(post_id):
-    get_db().execute("UPDATE share_posts SET status='Жарияланды' WHERE id=?",(post_id,))
-    get_db().commit();flash("Ұсыныс жарияланды.");return redirect(url_for("admin"))
-
-
+    
 @app.route("/admin/event/<int:event_id>/toggle",methods=["POST"])
 @admin_required
 def toggle_event(event_id):
