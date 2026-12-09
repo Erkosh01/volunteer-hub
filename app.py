@@ -293,7 +293,7 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;bo
   <a href="{{ url_for('organizations') }}">Ұйымдар</a>
   <a href="{{ url_for('animals') }}">Жануарларға көмек</a>
   <a href="{{ url_for('help_posts') }}">Көмек сұрау</a>
-  <a href="{{ url_for('share_posts') }}">Заттар беру</a>
+  <a href="{{ url_for('share_posts') }}">Көмек беру</a>
   <a href="{{ url_for('stats') }}">Статистика</a>
   {% if user %}
    <a href="{{ url_for('profile') }}">Профиль</a>
@@ -422,7 +422,7 @@ def index():
     <div class="grid">
       <div class="card"><h3>🐾 Жануарларға көмек</h3><p>Жануар туралы хабарландыру жариялаңыз немесе көмек ұсыныңыз.</p><a class="btn" href="{url_for('animals')}">Ашу</a></div>
       <div class="card"><h3>🤝 Көмек сұрау</h3><p>Қоғамдастыққа қажетті көмек туралы хабарлаңыз.</p><a class="btn" href="{url_for('help_posts')}">Ашу</a></div>
-      <div class="card"><h3>🎁 Заттар беру</h3><p>Артық киім, кітап және басқа да жарамды заттарды ұсыныңыз.</p><a class="btn" href="{url_for('share_posts')}">Ашу</a></div>
+      <div class="card"><h3>🎁 Көмек беру</h3><p>Артық киім, кітап және басқа да жарамды заттарды ұсыныңыз.</p><a class="btn" href="{url_for('share_posts')}">Ашу</a></div>
     </div>"""
     return page("Басты бет", content)
 
@@ -1020,7 +1020,7 @@ def init_db():
          "Байланыс нөмірін нақтылау қажет", 150),
         ("Жастар ресурстық орталығы",
          "Жастар бастамалары және қоғамдық акциялар.",
-         "Қызылорда қаласы", "Байланыс нөмірін нақтылау қажет", 85),
+        "Қызылорда қаласы", "Байланыс нөмірін нақтылау қажет", 85),
         ("Қызылорда қалалық жастар ұйымы",
          "Қоғамдық іс-шаралар мен жастар жобалары.",
          "Қызылорда қаласы", "Байланыс нөмірін нақтылау қажет", 70),
@@ -1104,8 +1104,8 @@ main{max-width:1120px;margin:24px auto;padding:0 16px;min-height:70vh}
 .green{background:var(--green)}.secondary{background:#475467}.stat{font-size:28px;font-weight:bold;color:var(--blue)}
 input,textarea,select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;margin:6px 0 13px;font:inherit}
 textarea{min-height:90px}label{font-weight:600;font-size:14px}.flash{padding:12px;border-radius:8px;background:#e0edff;margin:10px 0}
-table{width:100%;border-collapse:collapse;background:white}td,th{padding:9px;border-bottom:1px solid #eaecf0;text-align:left}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f0ff;font-size:12px}
+table{width:100%;border-collapse:collapse;background:white}td,th{padding:9px;border-bottom:1px solid #eaecf0;text-align:left} 
+badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f0ff;font-size:12px}
 .bar{height:14px;background:#e5e7eb;border-radius:10px;overflow:hidden}.bar span{display:block;height:100%;background:#16845b}
 footer{text-align:center;padding:24px;color:#667085}
 #vh-bot-toggle{position:fixed;right:18px;bottom:18px;z-index:99;border-radius:50px;background:#17324d}
@@ -1116,7 +1116,7 @@ footer{text-align:center;padding:24px;color:#667085}
 <header><a class="brand" href="{{ url_for('index') }}">Volunteer Hub</a><nav>
 <a href="{{ url_for('events') }}">Іс-шаралар</a><a href="{{ url_for('organizations') }}">Ұйымдар</a>
 <a href="{{ url_for('animals') }}">Жануарларға көмек</a><a href="{{ url_for('help_posts') }}">Көмек сұрау</a>
-<a href="{{ url_for('share_posts') }}">Заттар беру</a><a href="{{ url_for('volunteer_signup') }}">Волонтер болу</a>
+<a href="{{ url_for('share_posts') }}">Көмек беру</a><a href="{{ url_for('volunteer_signup') }}">Волонтер болу</a>
 <a href="{{ url_for('stats') }}">Статистика</a>
 {% if user %}<a href="{{ url_for('profile') }}">Профиль</a>
 {% if user.role=='admin' %}<a href="{{ url_for('admin') }}">Әкімші</a>{% endif %}
@@ -1199,8 +1199,7 @@ def index():
     <div class="grid">
     <div class="card"><h3>🐾 Жануарларға көмек</h3><a class="btn" href="{url_for('animals')}">Ашу</a></div>
     <div class="card"><h3>🤝 Көмек сұрау</h3><a class="btn" href="{url_for('help_posts')}">Ашу</a></div>
-    <div class="card"><h3>🎁 Заттар беру</h3><a class="btn" href="{url_for('share_posts')}">Ашу</a></div></div>""")
-
+    <div class="card"><h3>🎁 Көмек беру</h3><a class="btn" href="{url_for('share_posts')}">Ашу</a></div></div>""")
 
 @app.route("/register", methods=["GET","POST"])
 def register():
@@ -1344,19 +1343,23 @@ def animals():
     db=get_db()
     if request.method=="POST":
         vals=[request.form.get(k,"").strip() for k in ("author","phone","post_type","title","description","place")]
-        if not all(vals[:5]): flash("Міндетті жолдарды толтырыңыз.")
+        if not all(vals):
+            flash("Аты-жөніңіз, телефон, тақырып, сипаттама және орналасқан жері міндетті.")
         else:
             db.execute("INSERT INTO animal_posts(author,phone,post_type,title,description,place) VALUES(?,?,?,?,?,?)",vals)
             db.commit();flash("Хабарландыру жарияланды.");return redirect(url_for("animals"))
     rows=db.execute("SELECT * FROM animal_posts WHERE status='Белсенді' ORDER BY id DESC").fetchall()
-    cards="".join(f"""<div class="card"><span class="badge">{esc(r['post_type'])}</span><h3>{esc(r['title'])}</h3>
+    cards="".join(f"""<div class=\"card\"><span class=\"badge\">{esc(r['post_type'])}</span><h3>{esc(r['title'])}</h3>
     <p>{esc(r['description'])}</p><p>📍 {esc(r['place'])}</p><p>{esc(r['author'])} · {esc(r['phone'])}</p></div>""" for r in rows)
-    form="""<div class="card"><h3>Жануар туралы хабарландыру</h3><form method="post">
-    <label>Аты-жөніңіз</label><input name="author" required><label>Телефон</label><input name="phone" required>
-    <label>Түрі</label><select name="post_type"><option>Көмек керек</option><option>Жоғалған жануар</option>
-    <option>Табылған жануар</option><option>Үй жануарын асырап алу</option></select>
-    <label>Тақырып</label><input name="title" required><label>Сипаттама</label><textarea name="description" required></textarea>
-    <label>Орналасқан жері</label><input name="place"><button>Жариялау</button></form></div>"""
+    form="""<div class=\"card\"><h3>Жоғалған жануар туралы хабарландыру</h3>
+    <p class=\"muted\">Жануардың сипаттамасын, жоғалған жерін және байланыс нөмірін көрсетіңіз.</p><form method=\"post\">
+    <label>Аты-жөніңіз *</label><input name=\"author\" required>
+    <label>Телефон *</label><input name=\"phone\" type=\"tel\" placeholder=\"+7 7XX XXX XX XX\" required>
+    <label>Хабарландыру түрі *</label><select name=\"post_type\" required><option selected>Жоғалған жануар</option><option>Көмек керек</option><option>Табылған жануар</option><option>Үй жануарын асырап алу</option></select>
+    <label>Тақырып *</label><input name=\"title\" placeholder=\"Мысалы: Жоғалған мысық\" required>
+    <label>Сипаттамасы *</label><textarea name=\"description\" placeholder=\"Түсі, түрі, ерекше белгілері және басқа мәліметтер...\" required></textarea>
+    <label>Жоғалған немесе табылған жері *</label><input name=\"place\" placeholder=\"Қала, көше немесе аудан\" required>
+    <button>Жариялау</button></form></div>"""
     return page("Жануарларға көмек","<h2>Жан-жануарларға көмек</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге хабарландыру жоқ.</div>")+"</div>")
 
 
@@ -1366,17 +1369,21 @@ def help_posts():
     db=get_db();u=current_user()
     if request.method=="POST":
         title=request.form.get("title","").strip();desc=request.form.get("description","").strip()
-        phone=request.form.get("phone","").strip() or u["phone"];place=request.form.get("place","").strip()
-        if title and desc and phone:
+        phone=request.form.get("phone","").strip();place=request.form.get("place","").strip()
+        if title and desc and phone and place:
             db.execute("INSERT INTO help_requests(user_id,author,phone,title,description,place) VALUES(?,?,?,?,?,?)",
                        (u["id"],u["name"],phone,title,desc,place));db.commit();flash("Көмек сұрауы жарияланды.");return redirect(url_for("help_posts"))
-        flash("Тақырып, сипаттама және телефон қажет.")
+        flash("Тақырып, сипаттама, телефон және орналасқан жерін толық толтырыңыз.")
     rows=db.execute("SELECT * FROM help_requests WHERE status!='Жабылды' ORDER BY id DESC").fetchall()
-    cards="".join(f"""<div class="card"><h3>{esc(r['title'])}</h3><p>{esc(r['description'])}</p>
-    <p>{esc(r['place'])} · {esc(r['phone'])}</p><span class="badge">{esc(r['status'])}</span></div>""" for r in rows)
-    form="""<div class="card"><h3>Көмек сұрауын жариялау</h3><form method="post"><label>Тақырып</label><input name="title" required>
-    <label>Сипаттама</label><textarea name="description" required></textarea><label>Телефон</label><input name="phone">
-    <label>Орналасқан жері</label><input name="place"><button>Жариялау</button></form></div>"""
+    cards="".join(f"""<div class=\"card\"><h3>{esc(r['title'])}</h3><p>{esc(r['description'])}</p>
+    <p>📍 {esc(r['place'])} · ☎ {esc(r['phone'])}</p><span class=\"badge\">{esc(r['status'])}</span></div>""" for r in rows)
+    form="""<div class=\"card\"><h3>Көмек сұрау</h3>
+    <p class=\"muted\">Мысалы: «Мен көпбалалы анамын. Қазіргі уақытта азық-түлік алуға қиындықтар болып жатыр. Мүмкіндігі бар адамдардан көмек сұраймын».</p>
+    <form method=\"post\"><label>Өтініш тақырыбы *</label><input name=\"title\" placeholder=\"Мысалы: Азық-түлікпен көмек қажет\" required>
+    <label>Жағдайыңызды сипаттаңыз *</label><textarea name=\"description\" placeholder=\"Отбасы жағдайыңызды және қандай көмек қажет екенін жазыңыз...\" required></textarea>
+    <label>Байланыс телефоны *</label><input name=\"phone\" type=\"tel\" placeholder=\"+7 7XX XXX XX XX\" required>
+    <label>Орналасқан жері *</label><input name=\"place\" placeholder=\"Қала, аудан немесе көше\" required>
+    <button>Жариялау</button></form></div>"""
     return page("Көмек сұрау","<h2>Көмек сұраулары</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге сұрау жоқ.</div>")+"</div>")
 
 
@@ -1386,18 +1393,21 @@ def share_posts():
     db=get_db();u=current_user()
     if request.method=="POST":
         item=request.form.get("item_name","").strip();desc=request.form.get("description","").strip()
-        phone=request.form.get("phone","").strip() or u["phone"];place=request.form.get("place","").strip()
-        if item and desc and phone:
+        phone=request.form.get("phone","").strip();place=request.form.get("place","").strip()
+        if item and desc and phone and place:
             db.execute("INSERT INTO share_posts(user_id,author,phone,item_name,description,place) VALUES(?,?,?,?,?,?)",
                        (u["id"],u["name"],phone,item,desc,place));db.commit();flash("Ұсыныс әкімші тексеруіне жіберілді.");return redirect(url_for("share_posts"))
-        flash("Зат атауы, сипаттамасы және телефон қажет.")
+        flash("Зат атауы, сипаттамасы, телефон және орналасқан жері міндетті.")
     rows=db.execute("SELECT * FROM share_posts WHERE status='Жарияланды' ORDER BY id DESC").fetchall()
-    cards="".join(f"""<div class="card"><h3>{esc(r['item_name'])}</h3><p>{esc(r['description'])}</p>
-    <p>{esc(r['place'])} · {esc(r['author'])} · {esc(r['phone'])}</p></div>""" for r in rows)
-    form="""<div class="card"><h3>Зат ұсыну</h3><form method="post"><label>Зат атауы</label><input name="item_name" required>
-    <label>Сипаттама</label><textarea name="description" required></textarea><label>Телефон</label><input name="phone">
-    <label>Орналасқан жері</label><input name="place"><button>Ұсыну</button></form></div>"""
-    return page("Заттар беру","<h2>Киім-кешек және заттар беру</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге зат ұсынылмаған.</div>")+"</div>")
+    cards="".join(f"""<div class=\"card\"><h3>{esc(r['item_name'])}</h3><p>{esc(r['description'])}</p>
+    <p>📍 {esc(r['place'])} · {esc(r['author'])} · ☎ {esc(r['phone'])}</p></div>""" for r in rows)
+    form="""<div class=\"card\"><h3>Көмек беру</h3><p class=\"muted\">Киім, аяқкиім, кітап немесе тұрмыстық техника ұсына аласыз.</p>
+    <form method=\"post\"><label>Заттың атауы *</label><input name=\"item_name\" placeholder=\"Мысалы: Киім, тоңазытқыш, кітап\" required>
+    <label>Сипаттамасы *</label><textarea name=\"description\" placeholder=\"Мысалы: Артық киімдерім бар, өлшемдері M, L, XL. Немесе тұрмыстық техника туралы мәлімет...\" required></textarea>
+    <label>Байланыс телефоны *</label><input name=\"phone\" type=\"tel\" placeholder=\"+7 7XX XXX XX XX\" required>
+    <label>Орналасқан жері *</label><input name=\"place\" placeholder=\"Қала, аудан немесе көше\" required>
+    <button>Ұсыну</button></form></div>"""
+    return page("Көмек беру","<h2>Көмек беру</h2>"+form+"<div class='grid'>"+(cards or "<div class='card'>Әзірге ұсынылған заттар жоқ.</div>")+"</div>")
 
 
 @app.route("/profile")
@@ -1492,7 +1502,6 @@ def stats():
     <div class="card"><div class="stat">{orgs}</div>Ұйым</div></div>
     <div class="card"><h3>Қатысу көрсеткіші</h3><div class="bar"><span style="width:{percent:.1f}%"></span></div><p>{percent:.1f}%</p></div>
     <div class="card"><h3>Іс-шаралар графигі</h3>{chart or 'Дерек әзірге жоқ.'}</div>""")
-
 
 @app.route("/admin")
 @admin_required
