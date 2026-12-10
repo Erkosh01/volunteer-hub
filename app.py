@@ -944,7 +944,7 @@ def init_db():
     db = sqlite3.connect(DB_PATH, timeout=20)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
-    db.executescript("""    """)
+    db.executescript("""    
     CREATE TABLE IF NOT EXISTS users(
       id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
@@ -985,7 +985,18 @@ def init_db():
       FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
     );
     """)
-
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS volunteer_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT DEFAULT '',
+            email TEXT DEFAULT '',
+            interest TEXT DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'Күту',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    
+    db.commit()
     # Safe additions for databases created by earlier versions.
     add_column(db, "users", "phone", "TEXT DEFAULT ''")
     add_column(db, "users", "role", "TEXT NOT NULL DEFAULT 'user'")
